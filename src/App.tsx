@@ -1,7 +1,6 @@
 import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { generateClient } from 'aws-amplify/data';
 import { Check, Cloud, Plus, Sparkles, Trash2 } from 'lucide-react';
-import type { Schema } from '../amplify/data/resource';
 
 interface NoteItem {
   id: string;
@@ -40,7 +39,7 @@ interface AppProps {
 
 export default function App({ isCloudConnected }: AppProps) {
   const client = useMemo(
-    () => (isCloudConnected ? generateClient<Schema>() : null),
+    () => (isCloudConnected ? (generateClient() as any) : null),
     [isCloudConnected]
   );
 
@@ -56,10 +55,10 @@ export default function App({ isCloudConnected }: AppProps) {
   useEffect(() => {
     if (!client) return;
     const sub = client.models.StudyNote.observeQuery().subscribe({
-      next: ({ items }) => {
+      next: ({ items }: { items: NoteItem[] }) => {
         setNotes([...items]);
       },
-      error: (err) => {
+      error: (err: unknown) => {
         console.error('Error sincronizando con AWS DynamoDB:', err);
       },
     });
